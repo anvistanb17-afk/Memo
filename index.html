@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мега-Мемо: Битва</title>
+    <style>
+        :root {
+            --primary: #4a90e2;
+            --secondary: #f39c12;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --bg: #f4f7f6;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Настройки */
+        .settings {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .setting-group { display: flex; flex-direction: column; gap: 5px; }
+        
+        select, button {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            font-size: 16px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover { opacity: 0.9; }
+
+        /* Табло счета */
+        .scoreboard {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .player-score {
+            padding: 10px 20px;
+            background: white;
+            border-radius: 8px;
+            border-bottom: 4px solid #ddd;
+            text-align: center;
+        }
+
+        .player-score.active {
+            border-bottom-color: var(--secondary);
+            transform: scale(1.1);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .score-val { font-size: 24px; font-weight: bold; display: block; }
+
+        /* Игровое поле */
+        .game-board {
+            display: grid;
+            grid-gap: 10px;
+            perspective: 1000px;
+        }
+
+        .card {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.5s;
+            cursor: pointer;
+        }
+
+        .card.flipped { transform: rotateY(180deg); }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .card-back { background-color: var(--primary); color: white; }
+        .card-front { background-color: white; transform: rotateY(180deg); }
+
+        .matched { opacity: 0.3; cursor: default; pointer-events: none; }
+    </style>
+</head>
+<body>
+
+    <h1>Игра «Мемо»</h1>
+
+    <div class="settings">
+        <div class="setting-group">
+            <label>Размер поля:</label>
+            <select id="gridSize">
+                <option value="4">4x4 (Легко)</option>
+                <option value="6">6x6 (Средне)</option>
+                <option value="8">8x8 (Профи)</option>
+            </select>
+        </div>
+        <div class="setting-group">
+            <label>Игроков:</label>
+            <select id="playerCount">
+                <option value="1">1 Игрок</option>
+                <option value="2">2 Игрока</option>
+                <option value="3">3 Игрока</option>
+                <option value="4">4 Игрока</option>
+            </select>
+        </div>
+        <button onclick="startGame()">Начать игру</button>
+    </div>
+
+    <div class="scoreboard" id="scoreboard"></div>
+    <div class="game-board" id="gameBoard"></div>
+
+    <script>
+        const emojis = ['🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔', '🐧', '🐦', '🐤', '🦆', '🦅', '🦉', '🦇', '🐺', '🐗', '🐴', '🦄', '🐝', '🐛', '🦋', '🐌', '🐞'];
+        
+        let cards = [];
+        let flippedCards = [];
+        let scores = [];
+        let currentPlayer = 0;
+        let isLock = false;
+
+        function startGame() {
+            const size = parseInt(document.getElementById('gridSize').value);
+            const numPlayers = parseInt(document.getElementById('playerCount').value);
+            const totalCards = size * size;
+            const pairsCount = totalCards / 2;
+
+            // Сброс данных
+            scores = new Array(numPlayers).fill(0);
+            currentPlayer = 0;
+            flippedCards = [];
+            isLock = false;
+
+            updateScoreboard();
+            
+            // Подготовка карт
+            let gameEmojis = emojis.slice(0, pairsCount);
+            cards = [...gameEmojis, ...gameEmojis].sort(() => Math.random() - 0.5);
+
+            // Отрисовка поля
+            const board = document.getElementById('gameBoard');
+            board.style.gridTemplateColumns = `repeat(${size}, 80px)`;
+            board.innerHTML = '';
+
+            cards.forEach((emoji, index) => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.dataset.emoji = emoji;
+                card.innerHTML = `
+                    <div class="card-back">?</div>
+                    <div class="card-front">${emoji}</div>
+                `;
+                card.onclick = () => flipCard(card);
+                board.appendChild(card);
+            });
+        }
+
+        function updateScoreboard() {
+            const container = document.getElementById('scoreboard');
+            container.innerHTML = '';
+            scores.forEach((score, i) => {
+                const div = document.createElement('div');
+                div.className = `player-score ${i === currentPlayer ? 'active' : ''}`;
+                div.innerHTML = `Игрок ${i + 1}<span class="score-val">${score}</span>`;
+                container.appendChild(div);
+            });
+        }
+
+        function flipCard(card) {
+            if (isLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+
+            card.classList.add('flipped');
+            flippedCards.push(card);
+
+            if (flippedCards.length === 2) {
+                checkMatch();
+            }
+        }
+
+        function checkMatch() {
+            isLock = true;
+            const [c1, c2] = flippedCards;
+            const isMatch = c1.dataset.emoji === c2.dataset.emoji;
+
+            setTimeout(() => {
+                if (isMatch) {
+                    c1.classList.add('matched');
+                    c2.classList.add('matched');
+                    scores[currentPlayer] += 10; // +10 за пару
+                    
+                    // Если нашли пару, игрок ходит снова (опционально)
+                } else {
+                    c1.classList.remove('flipped');
+                    c2.classList.remove('flipped');
+                    scores[currentPlayer] -= 2; // -2 за ошибку
+                    
+                    // Смена игрока
+                    currentPlayer = (currentPlayer + 1) % scores.length;
+                }
+                
+                flippedCards = [];
+                isLock = false;
+                updateScoreboard();
+                checkWin();
+            }, 800);
+        }
+
+        function checkWin() {
+            const matched = document.querySelectorAll('.matched').length;
+            if (matched === cards.length) {
+                const winner = scores.indexOf(Math.max(...scores)) + 1;
+                alert(`Игра окончена! Победил Игрок ${winner} со счетом ${Math.max(...scores)}`);
+            }
+        }
+
+        // Запуск при загрузке
+        startGame();
+    </script>
+</body>
+</html>
