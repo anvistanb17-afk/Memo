@@ -2,34 +2,29 @@
 <html lang="ru">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Мемо Мания</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мемо Круги: Адаптив</title>
     <style>
         :root {
-            --primary: #6c5ce7;
-            --secondary: #a29bfe;
-            --accent: #fd79a8;
-            --white: rgba(255, 255, 255, 0.9);
+            --primary: #4834d4;
+            --bg: #130f40;
+            --accent: #eb4d4b;
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            font-family: 'Segoe UI', sans-serif;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             margin: 0;
-            min-height: 100vh;
+            height: 100vh;
+            height: -webkit-fill-available;
             display: flex;
             justify-content: center;
             align-items: center;
-            /* Анимированный фон */
-            background: linear-gradient(-45deg, #ee7752, #e73c7e, #23a6d5, #23d5ab);
-            background-size: 400% 400%;
-            animation: gradient 15s ease infinite;
-            overflow-x: hidden;
-        }
-
-        @keyframes gradient {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            background: var(--bg);
+            color: white;
+            padding: 10px;
+            overflow: hidden; /* Чтобы не было случайной прокрутки */
         }
 
         /* Экраны */
@@ -38,111 +33,106 @@
             flex-direction: column;
             align-items: center;
             width: 100%;
+            height: 100%;
             max-width: 800px;
-            animation: fadeIn 0.5s ease;
+            justify-content: center;
         }
 
         .screen.active { display: flex; }
 
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* Главное меню */
+        /* Меню */
         .menu-card {
-            background: var(--white);
-            padding: 40px;
-            border-radius: 20px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            background: white;
+            color: #333;
+            padding: clamp(15px, 5vw, 30px);
+            border-radius: 25px;
+            width: 100%;
+            max-width: 400px;
             text-align: center;
-            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
         }
 
-        h1 { color: #2d3436; margin-bottom: 30px; font-size: 3rem; text-shadow: 2px 2px 4px rgba(0,0,0,0.1); }
+        .menu-card h1 { font-size: 1.8rem; margin: 0 0 15px; }
 
-        .setting-item { margin: 15px 0; font-weight: bold; color: #636e72; }
-
-        select {
+        input, select {
+            width: 100%;
             padding: 10px;
-            width: 200px;
-            border-radius: 8px;
-            border: 2px solid var(--secondary);
-            font-size: 1rem;
-            outline: none;
+            margin: 5px 0 10px;
+            border-radius: 10px;
+            border: 2px solid #ddd;
         }
 
-        .btn-main {
+        .btn-start {
             background: var(--primary);
             color: white;
-            padding: 15px 40px;
+            padding: 15px;
             border: none;
-            border-radius: 50px;
-            font-size: 1.2rem;
+            border-radius: 15px;
+            width: 100%;
+            font-size: 1.1rem;
             cursor: pointer;
-            transition: 0.3s;
-            margin-top: 20px;
-            box-shadow: 0 5px 15px rgba(108, 92, 231, 0.4);
+            font-weight: bold;
         }
 
-        .btn-main:hover { transform: scale(1.05); background: #5b4bc4; }
-
-        /* Игровой интерфейс */
-        .game-controls {
-            display: flex;
-            gap: 20px;
-            margin-bottom: 20px;
+        /* Игра */
+        .game-header {
             width: 100%;
-            justify-content: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .controls-row {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .scoreboard { display: flex; gap: 5px; flex-wrap: wrap; justify-content: center; }
+
+        .badge {
+            background: rgba(255,255,255,0.15);
+            padding: 5px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            border: 2px solid transparent;
+        }
+
+        .badge.active {
+            border-color: var(--accent);
+            background: rgba(235, 77, 75, 0.3);
+            transform: scale(1.05);
         }
 
         .btn-exit {
-            background: #ff7675;
-            padding: 10px 20px;
-            color: white;
+            background: #ff5e57;
             border: none;
-            border-radius: 8px;
+            padding: 8px 15px;
+            color: white;
+            border-radius: 10px;
             cursor: pointer;
+            font-size: 0.9rem;
         }
 
-        .scoreboard {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            justify-content: center;
-        }
-
-        .player-badge {
-            background: var(--white);
-            padding: 10px 20px;
-            border-radius: 12px;
-            transition: 0.3s;
-            border: 3px solid transparent;
-        }
-
-        .player-badge.active {
-            border-color: var(--accent);
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
-        }
-
-        /* Поле */
+        /* Адаптивное поле */
         .game-board {
             display: grid;
-            gap: 10px;
-            background: rgba(255,255,255,0.2);
-            padding: 20px;
-            border-radius: 20px;
-            backdrop-filter: blur(5px);
+            gap: 8px;
+            width: 100%;
+            /* Поле занимает максимум места, но не больше высоты или ширины экрана */
+            max-width: min(90vw, 70vh); 
+            margin: auto;
         }
 
         .card {
-            width: 70px;
-            height: 70px;
-            cursor: pointer;
+            aspect-ratio: 1/1;
             position: relative;
             transform-style: preserve-3d;
-            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            cursor: pointer;
         }
 
         .card.flipped { transform: rotateY(180deg); }
@@ -151,162 +141,181 @@
             position: absolute;
             width: 100%; height: 100%;
             backface-visibility: hidden;
-            border-radius: 10px;
+            border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 2rem;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
         }
 
-        .card-back { background: var(--primary); color: white; }
-        .card-front { background: white; transform: rotateY(180deg); }
-        .matched { transform: scale(0); opacity: 0; pointer-events: none; transition: 0.5s; }
+        .card-back {
+            background: #30336b;
+            border: 2px solid #535c68;
+        }
 
+        .card-front {
+            transform: rotateY(180deg);
+            /* Эмодзи подстраивается под размер кружка */
+            font-size: clamp(20px, 10vw, 60px); 
+            border: 2px solid white;
+        }
+
+        .matched {
+            transform: scale(0);
+            opacity: 0;
+            pointer-events: none;
+            transition: 0.6s ease-in;
+        }
+
+        /* Названия игроков в меню */
+        #inputs {
+            max-height: 150px;
+            overflow-y: auto;
+            margin-bottom: 10px;
+        }
     </style>
 </head>
 <body>
 
-    <!-- ЭКРАН НАСТРОЕК -->
     <div id="menuScreen" class="screen active">
         <div class="menu-card">
-            <h1>Memosss! 🐱</h1>
-            <div class="setting-item">
-                Размер поля<br>
-                <select id="gridSize">
-                    <option value="4">4 x 4 (Маленькое)</option>
-                    <option value="6">6 x 6 (Среднее)</option>
-                    <option value="8">8 x 8 (Огромное!)</option>
-                </select>
-            </div>
-            <div class="setting-item">
-                Количество игроков<br>
-                <select id="playerCount">
-                    <option value="1">1 Игрок</option>
-                    <option value="2">2 Игрока</option>
-                    <option value="3">3 Игрока</option>
-                    <option value="4">4 Игрока</option>
-                </select>
-            </div>
-            <button class="btn-main" onclick="initGame()">ПОЕХАЛИ!</button>
+            <h1>МЕМО КРУГИ ⭕</h1>
+            <label>Размер:</label>
+            <select id="gridSize">
+                <option value="4">4 x 4 (16 карт)</option>
+                <option value="6">6 x 6 (36 карт)</option>
+            </select>
+            <label>Игроки:</label>
+            <select id="playerCount" onchange="createInputs()">
+                <option value="1">1 Игрок</option>
+                <option value="2">2 Игрока</option>
+                <option value="3">3 Игрока</option>
+                <option value="4">4 Игрока</option>
+            </select>
+            <div id="inputs"></div>
+            <button class="btn-start" onclick="init()">ИГРАТЬ</button>
         </div>
     </div>
 
-    <!-- ИГРОВОЙ ЭКРАН -->
     <div id="gameScreen" class="screen">
-        <div class="game-controls">
-            <button class="btn-exit" onclick="showMenu()">← Выйти</button>
-            <div id="scoreboard" class="scoreboard"></div>
+        <div class="game-header">
+            <div class="controls-row">
+                <button class="btn-exit" onclick="exit()">← Выход</button>
+                <div id="scoreboard" class="scoreboard"></div>
+            </div>
         </div>
         <div id="gameBoard" class="game-board"></div>
     </div>
 
     <script>
-        const emojis = ['🍎','💎','🌈','🔥','⭐','🍀','👻','🐱','🐶','🦊','🐼','🤖','🦄','🍕','🎸','🚀','🎮','🌍','🍦','🍩','🦁','👑','🍒','🌻','⚡','🥨','🛸','🎈','🐳','🍭','🐢','🍄'];
-        
-        let state = {
-            scores: [],
-            currentPlayer: 0,
-            flipped: [],
-            isLock: false,
-            matchedCount: 0,
-            totalPairs: 0
-        };
+        const lib = [
+            {v:'🦁', c:'#f9ca24'}, {v:'🦊', c:'#f0932b'}, {v:'🐼', c:'#ffffff'}, {v:'🐸', c:'#6ab04c'},
+            {v:'🐙', c:'#ff7979'}, {v:'🦄', c:'#f78fb3'}, {v:'🐳', c:'#7ed6df'}, {v:'🦖', c:'#badc58'},
+            {v:'🍕', c:'#ffbe76'}, {v:'🎸', c:'#535c68'}, {v:'🚀', c:'#eb4d4b'}, {v:'💎', c:'#70a1ff'},
+            {v:'🍦', c:'#ff9ff3'}, {v:'🛸', c:'#4834d4'}, {v:'🍭', c:'#feca57'}, {v:'👾', c:'#9b59b6'},
+            {v:'🍔', c:'#e67e22'}, {v:'⚽', c:'#ecf0f1'}
+        ];
 
-        function showMenu() {
+        let state = { players: [], current: 0, flipped: [], matched: 0, lock: false };
+
+        function createInputs() {
+            const n = document.getElementById('playerCount').value;
+            const div = document.getElementById('inputs');
+            div.innerHTML = '';
+            for(let i=1; i<=n; i++) {
+                div.innerHTML += `<input type="text" id="n${i}" placeholder="Имя ${i}" value="Игрок ${i}">`;
+            }
+        }
+
+        function exit() {
             document.getElementById('gameScreen').classList.remove('active');
             document.getElementById('menuScreen').classList.add('active');
         }
 
-        function initGame() {
+        function init() {
             const size = parseInt(document.getElementById('gridSize').value);
             const pCount = parseInt(document.getElementById('playerCount').value);
             
-            // Сброс состояния
-            state.scores = new Array(pCount).fill(0);
-            state.currentPlayer = 0;
-            state.flipped = [];
-            state.matchedCount = 0;
-            state.totalPairs = (size * size) / 2;
-            state.isLock = false;
+            state.players = [];
+            for(let i=1; i<=pCount; i++) {
+                const name = document.getElementById(`n${i}`).value || `P${i}`;
+                state.players.push({ name: name, score: 0 });
+            }
 
-            // Переключаем экраны
+            state.current = 0;
+            state.matched = 0;
+            const totalPairs = (size * size) / 2;
+            
+            const deck = [...lib.slice(0, totalPairs), ...lib.slice(0, totalPairs)]
+                         .sort(() => Math.random() - 0.5);
+
+            const board = document.getElementById('gameBoard');
+            board.innerHTML = '';
+            board.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+
+            // Корректировка размера эмодзи для сетки 6x6
+            const emojiSize = size === 6 ? 'clamp(18px, 6vw, 40px)' : 'clamp(25px, 10vw, 65px)';
+
+            deck.forEach(item => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.dataset.v = item.v;
+                el.innerHTML = `
+                    <div class="card-back"></div>
+                    <div class="card-front" style="background:${item.c}; font-size:${emojiSize}">${item.v}</div>
+                `;
+                el.onclick = () => flip(el);
+                board.appendChild(el);
+            });
+
+            updateScore();
             document.getElementById('menuScreen').classList.remove('active');
             document.getElementById('gameScreen').classList.add('active');
-
-            renderScoreboard();
-            renderBoard(size);
         }
 
-        function renderScoreboard() {
-            const container = document.getElementById('scoreboard');
-            container.innerHTML = state.scores.map((s, i) => `
-                <div class="player-badge ${i === state.currentPlayer ? 'active' : ''}">
-                    P${i+1}: <b>${s}</b>
+        function updateScore() {
+            document.getElementById('scoreboard').innerHTML = state.players.map((p, i) => `
+                <div class="badge ${i === state.current ? 'active' : ''}">
+                    ${p.name}: ${p.score}
                 </div>
             `).join('');
         }
 
-        function renderBoard(size) {
-            const board = document.getElementById('gameBoard');
-            board.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        function flip(card) {
+            if (state.lock || card.classList.contains('flipped')) return;
             
-            const gameEmojis = emojis.slice(0, state.totalPairs);
-            const deck = [...gameEmojis, ...gameEmojis].sort(() => Math.random() - 0.5);
-
-            board.innerHTML = '';
-            deck.forEach(emoji => {
-                const card = document.createElement('div');
-                card.className = 'card';
-                card.innerHTML = `
-                    <div class="card-back">?</div>
-                    <div class="card-front">${emoji}</div>
-                `;
-                card.dataset.emoji = emoji;
-                card.onclick = () => handleFlip(card);
-                board.appendChild(card);
-            });
-        }
-
-        function handleFlip(card) {
-            if (state.isLock || card.classList.contains('flipped') || card.classList.contains('matched')) return;
-
             card.classList.add('flipped');
             state.flipped.push(card);
 
             if (state.flipped.length === 2) {
-                checkMatch();
+                state.lock = true;
+                const [a, b] = state.flipped;
+                const ok = a.dataset.v === b.dataset.v;
+
+                setTimeout(() => {
+                    if (ok) {
+                        a.classList.add('matched');
+                        b.classList.add('matched');
+                        state.players[state.current].score += 10;
+                        state.matched++;
+                        if (state.matched === (document.getElementById('gameBoard').children.length / 2)) {
+                            const winner = state.players.reduce((prev, current) => (prev.score > current.score) ? prev : current);
+                            alert(`Игра окончена! Победитель: ${winner.name} (${winner.score} очк.)`); 
+                            exit();
+                        }
+                    } else {
+                        a.classList.remove('flipped');
+                        b.classList.remove('flipped');
+                        state.current = (state.current + 1) % state.players.length;
+                    }
+                    state.flipped = [];
+                    state.lock = false;
+                    updateScore();
+                }, 800);
             }
         }
 
-        function checkMatch() {
-            state.isLock = true;
-            const [c1, c2] = state.flipped;
-            const isMatch = c1.dataset.emoji === c2.dataset.emoji;
-
-            setTimeout(() => {
-                if (isMatch) {
-                    c1.classList.add('matched');
-                    c2.classList.add('matched');
-                    state.scores[state.currentPlayer] += 10;
-                    state.matchedCount++;
-                    
-                    if (state.matchedCount === state.totalPairs) {
-                        alert("ФИНАЛ! Игрок " + (state.currentPlayer + 1) + " победил!");
-                        showMenu();
-                    }
-                } else {
-                    c1.classList.remove('flipped');
-                    c2.classList.remove('flipped');
-                    state.scores[state.currentPlayer] = Math.max(0, state.scores[state.currentPlayer] - 2);
-                    state.currentPlayer = (state.currentPlayer + 1) % state.scores.length;
-                }
-
-                state.flipped = [];
-                state.isLock = false;
-                renderScoreboard();
-            }, 800);
-        }
+        createInputs();
     </script>
 </body>
 </html>
